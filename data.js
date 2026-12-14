@@ -156,19 +156,42 @@ window.DASH = {
 
   portfolio: {
     total: 250000000,
-    cash: 120000000,
+    cash: 150000000,
     positions: [
       { ticker: "NUSA", market: "IDX", value: 30000000 },
       { ticker: "ARTH", market: "IDX", value: 25000000 },
-      { ticker: "AERO", market: "US", value: 75000000 }
+      { ticker: "AERO", market: "US", value: 45000000 }
     ],
     allocation: {
-      cash: 48,
+      cash: 60,
       idx: 22,
-      us: 30
+      us: 18
     },
     label: "DATA CONTOH · PAPER ONLY"
   },
+
+  paper: {
+    costRate: 0.0035,
+    label: "asumsi contoh"
+  },
+
+  strategies: [
+    {
+      name: "Momentum 12-1",
+      status: "UNTESTED",
+      detail: "Dibangun dan lolos uji kode pada data sintetis. Belum diuji pada data pasar nyata."
+    },
+    {
+      name: "Studi agresif TYPE-A",
+      status: "REJECTED",
+      detail: "Median akhir 0,9875x pada biaya 2x (sintetis). Keunggulan habis dimakan biaya."
+    },
+    {
+      name: "Studi agresif TYPE-B",
+      status: "REJECTED",
+      detail: "Median akhir 0,9318x pada biaya 2x (sintetis). Ambang tidak dilonggarkan."
+    }
+  ],
 
   riskLimits: {
     maxDrawdownPct: 40,
@@ -192,7 +215,7 @@ window.DASH = {
       level: "warning",
       title: "Backfill baru 10 dari 48",
       detail: "Cakupan backfill tercatat 10/48. Sisa 38 bagian belum diselesaikan atau diverifikasi.",
-      status: "10/48 · status proyek"
+      status: "BERJALAN · 10/48"
     },
     {
       level: "warning",
@@ -237,12 +260,12 @@ window.DASH = {
   },
 
   checks: [
-    { done: true, label: "Mode paper-only dan tanpa leverage ditetapkan" },
-    { done: false, label: "Backfill lengkap: 48 dari 48 bagian" },
-    { done: false, label: "Verifikasi kualitas data dan survivorship bias" },
-    { done: false, label: "Uji biaya transaksi dan slippage dengan bukti" },
-    { done: false, label: "Forward test enam bulan selesai" },
-    { done: false, label: "Hasil out-of-sample direview dan disetujui" }
+    { done: true, status: "LULUS", label: "Mode paper-only dan tanpa leverage ditetapkan" },
+    { done: false, status: "BERJALAN · 10/48", label: "Backfill lengkap: 48 dari 48 bagian" },
+    { done: false, status: "BELUM", label: "Verifikasi kualitas data dan survivorship bias" },
+    { done: false, status: "BELUM", label: "Uji biaya transaksi dan slippage dengan bukti" },
+    { done: false, status: "BELUM", label: "Forward test enam bulan selesai" },
+    { done: false, status: "BELUM", label: "Hasil out-of-sample direview dan disetujui" }
   ],
 
   stress: [
