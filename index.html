@@ -105,13 +105,14 @@ nav a b{position:absolute;top:8px;left:calc(50% + 7px);width:8px;height:8px;bord
 .coverage-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
 .coverage-table th,.coverage-table td{padding:9px 6px;border-bottom:1px solid var(--ln);text-align:left;white-space:normal;overflow-wrap:anywhere}
 .coverage-table th:nth-child(1),.coverage-table td:nth-child(1){width:29%}
-.coverage-table th:nth-child(2),.coverage-table td:nth-child(2){width:20%}
-.coverage-table th:nth-child(3),.coverage-table td:nth-child(3){width:11%}
+.coverage-table th:nth-child(2),.coverage-table td:nth-child(2){width:16%}
+.coverage-table th:nth-child(3),.coverage-table td:nth-child(3){width:15%}
 .coverage-table th:nth-child(4),.coverage-table td:nth-child(4){width:40%}
 .coverage-table .num{font-variant-numeric:tabular-nums}
 .coverage-stock b{display:block;overflow-wrap:anywhere}
 .coverage-stock .st{display:inline-block;margin-top:4px;white-space:nowrap;overflow-wrap:normal;font-size:10px;letter-spacing:0;padding:3px 6px}
 .coverage-stock .coverage-manifest{font-size:9.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.coverage-table th,.coverage-table .num{white-space:nowrap;overflow-wrap:normal}
 .coverage-table th{color:var(--mu);font-size:11px;font-weight:600}
 .coverage-table tr:last-child td{border-bottom:0}
 .coverage-source{font-size:11.5px;color:var(--mu);margin-top:10px;overflow-wrap:anywhere}
@@ -158,7 +159,7 @@ function coverageCard(f){
     var manifestLine=t.manifestStatus!=="tersedia"?'<small class="coverage-manifest">Manifest: '+manifest+'</small>':"";
     return '<tr><td class="coverage-stock"><b>'+coverageCell(t.ticker)+'</b><span class="st '+cls+'">'+status+'</span>'+manifestLine+'</td><td class="num">'+jobs+'</td><td class="num">'+coverageCell(t.rows)+'</td><td>'+range+'</td></tr>';
   }).join(""):'';
-  var table=tickers&&tickers.length?'<div class="coverage-scroll"><table class="coverage-table"><thead><tr><th>Saham</th><th>Pekerjaan</th><th>Baris</th><th>Rentang</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Cakupan per saham belum tersedia</div>';
+  var table=tickers&&tickers.length?'<div class="coverage-scroll"><table class="coverage-table"><thead><tr><th>Saham</th><th>Tugas</th><th>Baris</th><th>Rentang</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Cakupan per saham belum tersedia</div>';
   var generated=ST.raw&&ST.raw.generatedAtUtc?esc(ST.raw.generatedAtUtc):"—";
   return '<div class="card" style="margin-top:14px"><b>Cakupan data per saham</b><div class="cap" style="margin-top:5px">Pekerjaan selesai: <b class="num">'+summary+'</b></div>'+table+'<div class="coverage-source">Sumber: snapshot '+generated+(ST.stale?'<span class="coverage-stale">· BASI (&gt;48 jam)</span>':"")+'</div></div>';
 }
