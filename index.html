@@ -100,6 +100,15 @@ nav a b{position:absolute;top:8px;left:calc(50% + 7px);width:8px;height:8px;bord
 .qty button{width:46px;height:46px;border-radius:50%;border:1px solid var(--ln);background:var(--s2);font-size:24px;line-height:1}
 .qty b{font-size:34px;min-width:70px;text-align:center;font-weight:700}
 .toast{position:fixed;left:18px;right:18px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);max-width:524px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:550;z-index:40;animation:in .2s}
+
+.coverage-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.coverage-table{width:100%;min-width:500px;border-collapse:collapse;font-size:12.5px}
+.coverage-table th,.coverage-table td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
+.coverage-table th{color:var(--mu);font-size:11px;font-weight:600}
+.coverage-table tr:last-child td{border-bottom:0}
+.coverage-source{font-size:11.5px;color:var(--mu);margin-top:10px;overflow-wrap:anywhere}
+.coverage-stale{color:var(--dn);font-weight:650;margin-left:6px}
+.coverage-manifest{display:block;color:var(--mu);font-size:10.5px;margin-top:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -127,9 +136,26 @@ var FX=(D.fx&&D.fx.usdIdr)||16000,ST=adapt(window.STATUS||null);
 function na(x){return x==null?'<span class="mu">belum tersedia</span>':esc(String(x))}
 function kv(a,b){return '<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>'}
 function staleBox(){return '<div class="card" style="margin-top:12px;border-color:var(--dn)"><b class="dn">Snapshot kedaluwarsa</b><div class="mu" style="font-size:13.5px;margin-top:4px">Data ini dibuat lebih dari 48 jam lalu. Jangan dibaca sebagai status terkini.</div></div>'}
+function coverageCell(x){return x==null?"—":esc(String(x))}
+function coverageCard(f){
+  var tickers=Array.isArray(f.tickers)?f.tickers:null;
+  var done=fv(f.backfillCompleted),total=fv(f.backfillTarget);
+  var summary=coverageCell(done)+" dari "+coverageCell(total);
+  var rows=tickers&&tickers.length?tickers.map(function(t){
+    var jobs=coverageCell(t.jobsDone)+" / "+coverageCell(t.jobsTotal);
+    var range=t.firstDate==null&&t.lastDate==null?"—":coverageCell(t.firstDate)+" – "+coverageCell(t.lastDate);
+    var status=t.status==null?"—":esc(String(t.status));
+    var cls=t.status==="SELESAI"?"st-done":t.status==="SEBAGIAN"?"st-held":t.status==="MENUNGGU"?"st-next":"";
+    var manifest=t.manifestStatus==null?"—":esc(String(t.manifestStatus));
+    return '<tr><td><b>'+coverageCell(t.ticker)+'</b></td><td class="num">'+jobs+'</td><td class="num">'+coverageCell(t.rows)+'</td><td>'+range+'</td><td><span class="st '+cls+'">'+status+'</span><small class="coverage-manifest">Manifest: '+manifest+'</small></td></tr>';
+  }).join(""):'';
+  var table=tickers&&tickers.length?'<div class="coverage-scroll"><table class="coverage-table"><thead><tr><th>Saham</th><th>Pekerjaan</th><th>Baris</th><th>Rentang</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Cakupan per saham belum tersedia</div>';
+  var generated=ST.raw&&ST.raw.generatedAtUtc?esc(ST.raw.generatedAtUtc):"—";
+  return '<div class="card" style="margin-top:14px"><b>Cakupan data per saham</b><div class="cap" style="margin-top:5px">Pekerjaan selesai: <b class="num">'+summary+'</b></div>'+table+'<div class="coverage-source">Sumber: snapshot '+generated+(ST.stale?'<span class="coverage-stale">· BASI (&gt;48 jam)</span>':"")+'</div></div>';
+}
 function ujiV1(){
   var r=ST.raw,f=r.forward||{},al=(r.alerts&&r.alerts.items)||[],sh=r.sourceHashes||[],q=fv(f.quotaRemaining);
-  return '<div style="margin-top:8px">'+kv("Backfill",(fv(f.backfillCompleted)==null||fv(f.backfillTarget)==null)?na(null):fv(f.backfillCompleted)+" / "+fv(f.backfillTarget))+kv("Sisa pekerjaan",na(fv(f.backfillRemaining)))+kv("Antrean menunggu",na(fv(f.queuePending)))+kv("Antrean gagal",na(fv(f.queueFailed)))+kv("Permintaan hari ini",fv(f.requestsToday)==null?na(null):fv(f.requestsToday)+(fv(f.attemptsDateWib)?' <span class="mu" style="font-weight:400">('+esc(fv(f.attemptsDateWib))+' WIB)</span>':""))+kv("Kuota bulan ini",q==null?na(null):"ESTIMASI "+q+' <span class="mu" style="font-weight:400">(bukan kuota terjamin)</span>')+kv("Batas kuota",na(fv(f.quotaLimit)))+kv("Kuota terpakai",na(fv(f.quotaUsed)))+kv("Cutoff data",na(fv(f.cutoff)))+kv("Jam 6 bulan",fv(f.clockStarted)?'<span class="up">berjalan</span>':"belum dimulai")+'</div><h3>Peringatan sistem</h3>'+(al.length?al.map(function(a){return '<div class="row" style="align-items:flex-start"><span class="stt" style="width:52px;flex:none">'+esc(String(a.severity||"").toUpperCase())+'</span><span class="mu" style="font-size:13.5px">'+esc(a.message)+"</span></div>"}).join(""):'<div class="empty">Tidak ada peringatan.</div>')+'<h3>Sumber data</h3><p class="cap">Ringkasan hash SHA-256 setiap sumber yang dibaca</p>'+sh.map(function(s){return '<div class="kv"><span style="font-size:13px">'+esc(s.path)+'</span><span class="num mu" style="font-size:12.5px">'+esc(String(s.sha256||"").slice(0,12))+"\u2026</span></div>"}).join("")}
+  return '<div style="margin-top:8px">'+kv("Backfill",(fv(f.backfillCompleted)==null||fv(f.backfillTarget)==null)?na(null):fv(f.backfillCompleted)+" / "+fv(f.backfillTarget))+kv("Sisa pekerjaan",na(fv(f.backfillRemaining)))+kv("Antrean menunggu",na(fv(f.queuePending)))+kv("Antrean gagal",na(fv(f.queueFailed)))+kv("Permintaan hari ini",fv(f.requestsToday)==null?na(null):fv(f.requestsToday)+(fv(f.attemptsDateWib)?' <span class="mu" style="font-weight:400">('+esc(fv(f.attemptsDateWib))+' WIB)</span>':""))+kv("Kuota bulan ini",q==null?na(null):"ESTIMASI "+q+' <span class="mu" style="font-weight:400">(bukan kuota terjamin)</span>')+kv("Batas kuota",na(fv(f.quotaLimit)))+kv("Kuota terpakai",na(fv(f.quotaUsed)))+kv("Cutoff data",na(fv(f.cutoff)))+kv("Jam 6 bulan",fv(f.clockStarted)?'<span class="up">berjalan</span>':"belum dimulai")+'</div><h3>Peringatan sistem</h3>'+(al.length?al.map(function(a){return '<div class="row" style="align-items:flex-start"><span class="stt" style="width:52px;flex:none">'+esc(String(a.severity||"").toUpperCase())+'</span><span class="mu" style="font-size:13.5px">'+esc(a.message)+"</span></div>"}).join(""):'<div class="empty">Tidak ada peringatan.</div>')+'<h3>Sumber data</h3><p class="cap">Ringkasan hash SHA-256 setiap sumber yang dibaca</p>'+sh.map(function(s){return '<div class="kv"><span style="font-size:13px">'+esc(s.path)+'</span><span class="num mu" style="font-size:12.5px">'+esc(String(s.sha256||"").slice(0,12))+"\u2026</span></div>"}).join("")+coverageCard(f)}
 function studiV1(){
   var r=ST.raw,s=r.studies||{},v=r.validation||{};
   return '<div class="card" style="margin-top:12px"><b>Studi dan validasi terverifikasi</b><div class="mu" style="font-size:13.5px;margin:6px 0">Registry studi dan laporan validasi terverifikasi belum tersedia. Hasil dari data sintetis tidak ditampilkan di sini karena bukan bukti pasar nyata.</div>'+kv("Studi terverifikasi",na(fv(s.verifiedCount)))+kv("Status validasi",na(fv(v.status)))+kv("Pemeriksaan lulus",na(fv(v.checksPassed)))+'</div>'}
